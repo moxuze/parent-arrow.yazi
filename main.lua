@@ -1,5 +1,12 @@
 --- @sync entry
-local function entry(_, job)
+local function entry(st, job)
+  local max_loop
+  if type(job.args.max_loop) == "number" and job.args.max_loop > 0 then
+    max_loop = job.args.max_loop
+  else
+    max_loop = 1024
+  end
+
   local parent = cx.active.parent
   if not parent then return end
 
@@ -14,8 +21,9 @@ local function entry(_, job)
     minor = -1
   end
 
+  local loop = 0
   local cursor = current + minor
-  while cursor ~= current do
+  while loop < max_loop and cursor ~= current do
     if cursor >= length + 1 then
       cursor = 1
     elseif cursor <= 0 then
@@ -31,6 +39,7 @@ local function entry(_, job)
       end
       cursor = cursor + minor
     end
+    loop = loop + 1
   end
 end
 
